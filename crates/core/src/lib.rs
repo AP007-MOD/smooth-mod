@@ -25,4 +25,8 @@ pub mod usage;
 pub use smooth_shapes::{color, geom, rect, Rect};
 
 /// The one place the product name lives.
-pub const APP: &str = "Smooth";
+pub const APP: &str = "Smooth Mod";
+/// What the program this one is made from is called. The texts of the interface say that name, see `i18n::tr`.
+pub const ORIGIN: &str = "Smooth";
+/// The file of the program, installed and in a release.
+pub const EXE: &str = "smooth-mod.exe";

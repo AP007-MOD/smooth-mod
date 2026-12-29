@@ -6,9 +6,9 @@
 //!
 //! The `@add_` lines are what somebody writes in that language when they add an appointment or a timer: words or phrases with
 //! commas between them. They are understood next to the English ones.
-use std::collections::HashMap;
+use std::collections::{BTreeMap, HashMap};
 use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering};
-use std::sync::OnceLock;
+use std::sync::{Mutex, OnceLock};
 
 /// What the user's setting says to follow the system.
 pub const AUTO: &str = "auto";
@@ -292,7 +292,18 @@ pub fn decimal_comma() -> bool {
 }
 
 pub fn tr(en: &'static str) -> &'static str {
-    current().texts().one.get(en).copied().unwrap_or(en)
+    own_name(current().texts().one.get(en).copied().unwrap_or(en))
+}
+/// The texts say the name of the original. That way they stay the same as there, in every language, and a new version of it
+/// can be taken over without touching them. Here they get the name of this program.
+fn own_name(text: &'static str) -> &'static str {
+    static NAMED: Mutex<BTreeMap<&'static str, &'static str>> = Mutex::new(BTreeMap::new());
+    if !text.contains(crate::ORIGIN) {
+        return text;
+    }
+    let mut named = NAMED.lock().unwrap_or_else(|e| e.into_inner());
+    // A handful of texts, each made once.
+    named.entry(text).or_insert_with(|| text.replace(crate::ORIGIN, crate::APP).leak())
 }
 /// Whether every language other than English has this text.
 pub fn known(en: &str) -> bool {
@@ -369,6 +380,18 @@ mod tests {
         LOCK.lock().unwrap_or_else(|e| e.into_inner())
     }
 
+    #[test]
+    fn texts_say_our_name() {
+        let _g = alone();
+        set_language("en");
+        assert_eq!(tr("Update Smooth"), "Update Smooth Mod");
+        assert_eq!(tr("Smooth {} is here"), "Smooth Mod {} is here");
+        set_language("pl");
+        assert_eq!(tr("Update Smooth"), "Zaktualizuj Smooth Mod");
+        // The same text again is the same piece of memory, not a new one.
+        assert!(std::ptr::eq(tr("Update Smooth"), tr("Update Smooth")));
+        set_language("en");
+    }
     #[test]
     fn plurals_and_dates() {
         let _g = alone();

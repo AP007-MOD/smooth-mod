@@ -1,3 +1,7 @@
+> **Smooth Mod** is a modified version of [Smooth](https://github.com/fursonek/smooth) by fursonek and contributors, kept by
+> [AP007-MOD](https://github.com/AP007-MOD/smooth-mod) and not affiliated with them. It installs next to the original, with its own name, settings and
+> updates. What is different is in [MOD.md](MOD.md). Below is the text of the original; its downloads and Discord are for the original.
+
 <p align="center"><img src="docs/images/banner.webp" width="100%" alt="The bar over three wallpapers: its glass takes their colours while the pill shows music, a message and the volume"></p>
 <h1 align="center">Smooth</h1>
 <p align="center">A shell for Windows 11: a floating bar of glass islands, and one pill that grows into whatever you need.</p>
