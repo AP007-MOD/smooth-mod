@@ -15,7 +15,7 @@ use smooth_core::config::Island;
 use smooth_core::edit::TextBox;
 use smooth_core::i18n::tr;
 use smooth_core::rect;
-use smooth_core::stash::{is_shot, Picture, Sort, StashKind};
+use smooth_core::stash::{is_shot, Picture, Sort, Stash, StashKind};
 use smooth_platform::image::Pixels;
 use smooth_platform::{apps, clipboard, keys, util, wins};
 use std::rc::Rc;
@@ -60,6 +60,25 @@ const SNIPPING: &str = "Microsoft.ScreenSketch_";
 /// How many large pictures stay in memory while the list is open.
 const LARGE: usize = 12;
 
+/// What would stay forever: pictures whose list was lost, and files that were only half written.
+pub fn sweep(stash: &Stash) {
+    // Nothing at all on the list can also mean that it could not be read this time.
+    let names = (!stash.items.is_empty()).then(|| smooth_core::stash::names(&stash.items));
+    util::thread("sweep", move || {
+        smooth_core::store::tidy(&util::data_dir());
+        let Some(names) = names else { return };
+        for p in smooth_core::stash::strays(&file("stash"), &names, &file("stash.bad"), std::time::SystemTime::now()) {
+            for f in std::fs::read_dir(&p).into_iter().flatten().flatten().map(|e| e.path()) {
+                if f.extension().is_some_and(|e| e == "png" || e == "tmp") {
+                    let _ = std::fs::remove_file(f);
+                }
+            }
+            // A folder with anything else in it stays.
+            let _ = if p.is_dir() { std::fs::remove_dir(&p) } else { std::fs::remove_file(&p) };
+        }
+    });
+}
+
 impl App {
     /// Something was copied somewhere.
     pub fn copied(&mut self, c: Copied) {
@@ -88,6 +107,21 @@ impl App {
             self.sketch = Some(id);
         } else if let Some(p) = c.small.filter(|_| shot) {
             self.offer(id, p);
+        }
+    }
+    /// A download is complete: offer it, to be opened or dragged away.
+    pub fn downloaded(&mut self, d: smooth_platform::downloads::Download) {
+        if !self.st.cfg.alerts.downloads || self.quiet() || !self.st.cfg.alerts.in_pill {
+            return;
+        }
+        // Only what is in the list can be dragged out of it.
+        if self.st.cfg.feeds.clipboard {
+            self.keep(StashKind::Files(vec![d.path.clone()]));
+        }
+        let name = std::path::Path::new(&d.path).file_name().unwrap_or_default().to_string_lossy().into_owned();
+        self.say(&name, &format!("{} · {}", tr("Downloaded"), crate::ui::bytes(d.bytes)));
+        if let Some(t) = &mut self.st.toast {
+            t.to = To::File(d.path);
         }
     }
     pub fn keep(&mut self, k: StashKind) {
@@ -283,6 +317,9 @@ impl App {
         }
         if wins::foreground() != p.to {
             p.there = None;
+        } else if keys::pasting_by_hand() {
+            // The user was quicker. It is on the clipboard already, so pressing it again would paste it twice.
+            return;
         } else if !keys::busy() {
             // The window needs a moment to give the keyboard to the field that had it.
             if p.there.get_or_insert_with(Instant::now).elapsed() >= Duration::from_millis(30) {

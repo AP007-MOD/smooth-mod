@@ -1,7 +1,7 @@
 # Smooth Mod
 
 A fork of [Smooth](https://github.com/fursonek/smooth), under the same licence (GPL-3.0; `motion`, `shapes` and `compose` MIT or Apache-2.0).
-Based on Smooth 0.6.1 (`7a1f2c9`), modified since December 2026.
+Based on the work towards Smooth 0.7.0 as of 29 December 2026 (`4825a64`, not released yet), modified since December 2026.
 
 ## What is different
 
@@ -9,6 +9,12 @@ Based on Smooth 0.6.1 (`7a1f2c9`), modified since December 2026.
   starting with Windows, the Start menu and *Installed apps*.
 - Updates come from the releases of `AP007-MOD/smooth-mod`, never from the original.
 - Its own connection to Claude Code (`--mod-claude-statusline`), which keeps that of the original going.
+- Start begins with the pins of the Start menu of Windows, taken over once by itself. All apps are behind a button beside "Pinned", with a way back.
+- The limits of ChatGPT are kept up to date by asking the Codex program on this PC (`codex app-server`, `account/rateLimits/read`). Its sign-in is not
+  read. These are the limits the plan has for Codex, not those of ordinary chats. *Settings → AI limits → Keep ChatGPT up to date* turns it off.
+- A button for Gemini in the panel of the AI limits opens Google's usage page. The numbers are not read: the terms of Google do not allow
+  other programs to do that with its sign-in, and accounts have been suspended for it.
+- A button on the bar, beside the AI limits, opens the settings of Smooth Mod. It can be moved or taken off like the others.
 - Releases are not announced on the Discord server of the original.
 
 Only one of the two can take the place of the taskbar at a time. End the original (`smooth --quit`) before starting this one without `--try`.
@@ -19,7 +25,7 @@ Only one of the two can take the place of the taskbar at a time. End the origina
 - `main`: the original as it was forked, without changes.
 
 The name lives in `APP`, `EXE` and `REPO` (`crates/core`). Texts and translations still say "Smooth" and get the name in `i18n::tr`, so that they can be
-merged from the original without conflicts.
+merged from the original without conflicts. Texts that only this version has are English and do not go through `tr`.
 
 ## Taking over a new version of the original
 
