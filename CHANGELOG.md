@@ -5,7 +5,20 @@ those who use Smooth: what they will notice, in plain words.
 
 ## 0.7.1
 
-### Fixed
+The first release of Smooth Mod, a fork of Smooth by fursonek. It has everything of Smooth 0.7.1 and can be installed next to it, but only
+one of the two can take the place of the taskbar at a time.
+
+### Only in Smooth Mod
+
+- Start begins with the apps pinned in the Start menu of Windows.
+- All apps are behind a button beside "Pinned", with a way back.
+- The limits of ChatGPT are asked for from the start, if Codex is on this PC and signed in. These are the limits for Codex, not those of
+  ordinary chats. Settings → AI limits turns it off.
+- A button in the panel of the AI limits opens Google's usage page for Gemini.
+- A button on the bar opens the settings.
+- Updates come from the releases of Smooth Mod.
+
+### Fixed in Smooth 0.7.1
 
 - Notifications show in the pill at once again. In 0.7.0 they could come many seconds late, or only with the next one.
 - A click on a notification of Discord, and of many other programs made with Electron, leads to the chat it is about. Until
