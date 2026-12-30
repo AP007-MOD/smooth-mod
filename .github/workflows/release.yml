@@ -79,4 +79,10 @@ jobs:
         with:
           subject-path: out/smooth-mod*.exe
       # Running copies look for the file with the name for their processor, and compare it with the sum GitHub keeps.
-      - run: gh release create "$TAG" out/smooth-mod*.exe out/SHA256SUMS.txt --verify-tag --title "Smooth Mod ${TAG#v}" --notes-file out/notes.md
+      # When a build that failed is run again, the version is out already and only gets the missing file.
+      - run: |
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            gh release upload "$TAG" out/smooth-mod*.exe out/SHA256SUMS.txt --clobber
+          else
+            gh release create "$TAG" out/smooth-mod*.exe out/SHA256SUMS.txt --verify-tag --title "Smooth Mod ${TAG#v}" --notes-file out/notes.md
+          fi
